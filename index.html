@@ -1,157 +1,433 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./assets/images/favicon-32x32.png"
+    />
+    <link rel="stylesheet" href="./styles.css" />
 
-  <title>Frontend Mentor | FX Checker</title>
-</head>
-<body>
+    <title>Frontend Mentor | FX Checker</title>
+  </head>
 
-<!--
-  This file holds the static written content from the design so you don't have to
-  retype it. It is intentionally unstructured — building the HTML is your job.
+  <body>
+    <a class="skip-link" href="#converter">Skip to converter</a>
 
-  Notes labelled "Dynamic:" mark content pulled in with JavaScript — live exchange
-  rates, or the pairs and conversions you save in the browser. Text in [square
-  brackets] is a live value that sits inside otherwise-static copy.
+    <div class="app-shell">
+      <header class="site-header" aria-label="FX Checker header">
+        <img
+          class="brand-logo"
+          src="./assets/images/logo.svg"
+          alt="FX Checker"
+          width="139"
+          height="26"
+        />
+        <p class="data-note">
+          <span id="currencyCount">--</span> currencies · EOD · ECB data
+        </p>
+      </header>
 
-  Labels are written in normal case even though the design shows many of them in
-  uppercase. Apply that uppercase look with CSS (text-transform: uppercase) rather
-  than capital letters in the markup — all-caps text can be read out awkwardly by
-  some screen readers. Acronyms and codes (FX, EOD, ECB, USD, EUR…) stay as-is.
--->
+      <section class="ticker" aria-labelledby="ticker-title">
+        <h2 id="ticker-title" class="ticker__label">
+          <span aria-hidden="true">•</span> Live markets
+        </h2>
+        <div
+          class="ticker__viewport"
+          tabindex="0"
+          aria-label="Live markets ticker. Focus or hover to pause."
+        >
+          <div id="tickerTrack" class="ticker__track" aria-live="polite"></div>
+        </div>
+      </section>
 
+      <main class="workspace">
+        <section
+          id="converter"
+          class="converter"
+          aria-labelledby="converter-title"
+        >
+          <div class="section-heading">
+            <p class="eyebrow">Check the rate</p>
+            <p
+              id="connectionStatus"
+              class="status-line"
+              role="status"
+              aria-live="polite"
+            >
+              Loading exchange rates…
+            </p>
+          </div>
 
-<!-- Header -->
+          <div class="converter-card">
+            <div class="converter-card__grid">
+              <div class="converter-side">
+                <label class="money-box" for="amountInput">
+                  <span class="money-box__label">Send</span>
+                  <input
+                    id="amountInput"
+                    class="amount-input"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    value="1,000"
+                    aria-describedby="amountHelp"
+                  />
+                  <span id="amountHelp" class="sr-only"
+                    >Enter the amount to convert.</span
+                  >
+                </label>
 
-<!-- Brand logo — assets/images/logo.svg (the lockup already includes the "FX_CHECKER" wordmark; use alt="FX Checker") -->
+                <button
+                  id="fromCurrencyBtn"
+                  class="currency-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                >
+                  <span class="currency-button__flag" data-flag="USD"></span>
+                  <span class="currency-button__code">USD</span>
+                  <span class="currency-button__chevron" aria-hidden="true"
+                    >⌄</span
+                  >
+                  <span class="sr-only">Choose send currency</span>
+                </button>
+              </div>
 
-<!-- Dynamic: number of available currencies, e.g. "55" -->
-Currencies · EOD · ECB data
+              <button
+                id="swapBtn"
+                class="swap-button"
+                type="button"
+                aria-label="Swap send and receive currencies"
+              >
+                <span aria-hidden="true">⇆</span>
+              </button>
 
+              <div class="converter-side">
+                <div
+                  class="money-box money-box--readonly"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  <span class="money-box__label">Receive</span>
+                  <output id="convertedOutput" class="converted-output"
+                    >--</output
+                  >
+                </div>
 
-<!-- Live markets ticker — auto-scrolls across the page, pauses on hover -->
+                <button
+                  id="toCurrencyBtn"
+                  class="currency-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                >
+                  <span class="currency-button__flag" data-flag="EUR"></span>
+                  <span class="currency-button__code">EUR</span>
+                  <span class="currency-button__chevron" aria-hidden="true"
+                    >⌄</span
+                  >
+                  <span class="sr-only">Choose receive currency</span>
+                </button>
+              </div>
+            </div>
 
-Live markets
+            <div class="converter-card__meta">
+              <p id="rateLine" class="rate-line">1 USD = -- EUR</p>
+              <div class="converter-actions">
+                <button
+                  id="favoritePairBtn"
+                  class="button button--accent button--toggle"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span aria-hidden="true">★</span>
+                  <span>Favorite</span>
+                </button>
+                <button
+                  id="logConversionBtn"
+                  class="button button--outline"
+                  type="button"
+                >
+                  Log conversion
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
 
-<!-- Dynamic: scrolling list of currency pairs, each with its rate and 24h change (▲ up / ▼ down) -->
+        <section class="dashboard" aria-label="Currency dashboard">
+          <div class="tabs-row">
+            <div class="tabs" role="tablist" aria-label="Dashboard sections">
+              <button
+                class="tab is-active"
+                id="tab-history"
+                role="tab"
+                type="button"
+                aria-selected="true"
+                aria-controls="panel-history"
+                data-tab="history"
+              >
+                History
+              </button>
+              <button
+                class="tab"
+                id="tab-compare"
+                role="tab"
+                type="button"
+                aria-selected="false"
+                aria-controls="panel-compare"
+                data-tab="compare"
+              >
+                Compare
+              </button>
+              <button
+                class="tab"
+                id="tab-favorites"
+                role="tab"
+                type="button"
+                aria-selected="false"
+                aria-controls="panel-favorites"
+                data-tab="favorites"
+              >
+                Favorites <span id="favoritesBadge" class="badge">0</span>
+              </button>
+              <button
+                class="tab"
+                id="tab-log"
+                role="tab"
+                type="button"
+                aria-selected="false"
+                aria-controls="panel-log"
+                data-tab="log"
+              >
+                Log <span id="logBadge" class="badge">0</span>
+              </button>
+            </div>
 
+            <label class="mobile-tabs" for="mobileTabSelect">
+              <span class="sr-only">Choose dashboard section</span>
+              <select id="mobileTabSelect">
+                <option value="history">History</option>
+                <option value="compare">Compare</option>
+                <option value="favorites">Favorites</option>
+                <option value="log">Log</option>
+              </select>
+            </label>
+          </div>
 
-<!-- Converter -->
+          <section
+            id="panel-history"
+            class="panel is-active"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="tab-history"
+          >
+            <div class="metric-grid" aria-label="Rate history summary">
+              <article class="metric-card">
+                <h3>Open</h3>
+                <p id="historyOpen">--</p>
+              </article>
+              <article class="metric-card">
+                <h3>Last</h3>
+                <p id="historyLast">--</p>
+              </article>
+              <article class="metric-card">
+                <h3>Change</h3>
+                <p id="historyChange">--</p>
+              </article>
+              <article class="metric-card">
+                <h3>% change</h3>
+                <p id="historyPercent">--</p>
+              </article>
+            </div>
 
-Check the rate
+            <div class="chart-toolbar">
+              <div>
+                <p id="chartPair" class="chart-title">USD/EUR</p>
+                <p id="chartTimestamp" class="chart-subtitle">
+                  Loading chart data…
+                </p>
+              </div>
+              <div
+                class="range-controls"
+                role="group"
+                aria-label="Rate history date range"
+              >
+                <button class="range-button" type="button" data-range="1d">
+                  1d
+                </button>
+                <button class="range-button" type="button" data-range="1w">
+                  1w
+                </button>
+                <button
+                  class="range-button is-active"
+                  type="button"
+                  data-range="1m"
+                >
+                  1m
+                </button>
+                <button class="range-button" type="button" data-range="3m">
+                  3m
+                </button>
+                <button class="range-button" type="button" data-range="1y">
+                  1y
+                </button>
+                <button class="range-button" type="button" data-range="5y">
+                  5y
+                </button>
+              </div>
+            </div>
 
-Send
-<!-- Dynamic: amount to convert (number input, defaults to 1,000) -->
-<!-- Dynamic: selected "send" currency — flag + code; opens the currency picker -->
+            <div class="chart-card">
+              <div
+                id="chartHost"
+                class="chart-host"
+                role="img"
+                aria-label="Rate history chart"
+              ></div>
+              <div id="chartEmpty" class="empty-state" hidden>
+                <h3>No chart data available</h3>
+                <p>
+                  We couldn't load rate history for
+                  <span id="chartEmptyPair">this pair</span> right now. This
+                  usually clears up in a minute.
+                </p>
+              </div>
+            </div>
+          </section>
 
-<!-- Swap the send and receive currencies (icon button) -->
+          <section
+            id="panel-compare"
+            class="panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="tab-compare"
+            hidden
+          >
+            <div class="panel-header">
+              <div>
+                <h2>Multi-currency</h2>
+                <p id="compareSubtitle">1,000 from USD</p>
+              </div>
+              <p id="compareCount" class="pill">0 pairs</p>
+            </div>
+            <div id="compareList" class="list-stack"></div>
+            <div id="compareEmpty" class="empty-state" hidden>
+              <h3>No comparison available</h3>
+              <p>
+                Enter an amount in Send above to see what your money is worth in
+                other currencies.
+              </p>
+            </div>
+          </section>
 
-Receive
-<!-- Dynamic: converted amount -->
-<!-- Dynamic: selected "receive" currency — flag + code; opens the currency picker -->
+          <section
+            id="panel-favorites"
+            class="panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="tab-favorites"
+            hidden
+          >
+            <div class="panel-header">
+              <div>
+                <h2>Pinned pairs</h2>
+                <p>Load a pair back into the converter or unpin it.</p>
+              </div>
+              <p id="favoritesCount" class="pill">0 favorites</p>
+            </div>
+            <div id="favoritesList" class="list-stack"></div>
+            <div id="favoritesEmpty" class="empty-state" hidden>
+              <h3>No pinned pairs yet</h3>
+              <p>
+                Pin a pair to track its rate here. Tap the star icon on any
+                conversion or comparison row.
+              </p>
+            </div>
+          </section>
 
-<!-- Dynamic: exchange rate for the active pair, e.g. "1 USD = 0.8530 EUR" -->
+          <section
+            id="panel-log"
+            class="panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="tab-log"
+            hidden
+          >
+            <div class="panel-header">
+              <div>
+                <h2>Conversion log</h2>
+                <p id="logCount">0 logged</p>
+              </div>
+              <button
+                id="clearLogBtn"
+                class="button button--outline"
+                type="button"
+              >
+                Clear all
+              </button>
+            </div>
+            <div id="logList" class="list-stack"></div>
+            <div id="logEmpty" class="empty-state" hidden>
+              <h3>No conversions logged yet</h3>
+              <p>
+                Every conversion is recorded here automatically when you tap Log
+                conversion. Your log is private to this session and this
+                browser.
+              </p>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
 
-<!-- Favorite toggle for the active pair — reads "Favorite" when unpinned, "Favorited" when pinned -->
-Favorite
-Favorited
+    <div
+      id="currencyPicker"
+      class="picker"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pickerTitle"
+      hidden
+    >
+      <div class="picker__panel">
+        <div class="picker__header">
+          <div>
+            <p class="eyebrow" id="pickerMode">Send currency</p>
+            <h2 id="pickerTitle">Search currencies</h2>
+          </div>
+          <button
+            id="closePickerBtn"
+            class="icon-button"
+            type="button"
+            aria-label="Close currency picker"
+          >
+            ×
+          </button>
+        </div>
+        <label class="search-field" for="currencySearch">
+          <span aria-hidden="true">⌕</span>
+          <input
+            id="currencySearch"
+            type="search"
+            placeholder="Search currencies..."
+            autocomplete="off"
+          />
+        </label>
+        <div id="currencyResults" class="picker__results"></div>
+      </div>
+    </div>
 
-Log conversion
+    <div
+      id="srAnnouncements"
+      class="sr-only"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
 
-
-<!-- Currency picker — popover opened from either currency button -->
-
-Search currencies...
-
-Popular
-<!-- Dynamic: number of popular currencies -->
-<!-- Dynamic: popular currencies, each row: flag, code, name (a checkmark marks the selected one) -->
-
-Other currencies
-<!-- Dynamic: number of other currencies -->
-<!-- Dynamic: every other currency, each row: flag, code, name -->
-
-<!-- Dynamic: while searching, the list filters to the currencies matching the query -->
-
-
-<!-- Tabs — collapse into a dropdown on mobile -->
-
-History
-Compare
-Favorites
-<!-- Dynamic: number of favorited pairs (badge) -->
-Log
-<!-- Dynamic: number of logged conversions (badge) -->
-
-
-<!-- Tab panel: History (default tab) -->
-
-Open
-<!-- Dynamic: opening rate for the selected range -->
-Last
-<!-- Dynamic: latest rate -->
-Change
-<!-- Dynamic: change over the range (signed; positive green, negative red) -->
-% change
-<!-- Dynamic: percentage change over the range (▲/▼; positive green, negative red) -->
-
-<!-- Date range selector -->
-1d
-1w
-1m
-3m
-1y
-5y
-
-<!-- Dynamic: active pair, e.g. "USD/EUR" -->
-<!-- Dynamic: latest rate and timestamp, e.g. "0.8530 · May 14 16:00 CET" -->
-<!-- Dynamic: line + area chart of the pair's rate history, with Y-axis (high/mid/low) and X-axis date labels -->
-
-<!-- History empty / error state -->
-No chart data available
-We couldn't load rate history for [pair] right now. This usually clears up in a minute.
-
-
-<!-- Tab panel: Compare -->
-
-Multi-currency
-<!-- Dynamic: send amount and base currency, e.g. "1,000 from USD" -->
-<!-- Dynamic: number of comparison rows, e.g. "8 pairs" -->
-
-<!-- Dynamic: one row per currency, each: flag, code, name, converted amount, reference rate (e.g. "@ 0.7366"), and a star to pin/unpin -->
-
-<!-- Compare empty state -->
-No comparison available
-Enter an amount in Send above to see what your money is worth in other currencies.
-
-
-<!-- Tab panel: Favorites (pinned pairs, saved in the browser) -->
-
-Pinned pairs
-<!-- Dynamic: number of pinned pairs, e.g. "10 favorites" -->
-
-<!-- Dynamic: one row per pinned pair, each: pair (e.g. "USD → EUR"), live rate, 24h change %, and a filled star to unpin -->
-
-<!-- Favorites empty state -->
-No pinned pairs yet
-Pin a pair to track its rate here. Tap the star icon on any conversion or comparison row.
-
-
-<!-- Tab panel: Log (conversion history, saved in the browser) -->
-
-Conversion log
-<!-- Dynamic: number of logged conversions, e.g. "8 logged" -->
-Clear all
-
-<!-- Dynamic: one row per logged conversion, each: relative time (e.g. "20m", "1h", "13 May"), pair, send amount, receive amount, and a delete button -->
-
-<!-- Log empty state -->
-No conversions logged yet
-Every conversion is recorded here automatically when you tap Log conversion. Your log is private to this session and this browser.
-
-</body>
+    <script src="./script.js" defer></script>
+  </body>
 </html>
